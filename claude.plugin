@@ -1,0 +1,29 @@
+mkdir -p ~/omniroute-plugin/.claude-plugin ~/omniroute-plugin/skills/omniroute && \
+cat << 'EOF' > ~/omniroute-plugin/.claude-plugin/plugin.json
+{
+  "name": "omniroute",
+  "description": "Manage, inspect, and troubleshoot the OmniRoute AI gateway, model profiles, and routing diagnostics inside Claude Code.",
+  "version": "1.0.0"
+}
+EOF
+cat << 'EOF' > ~/omniroute-plugin/skills/omniroute/SKILL.md
+---
+name: omniroute
+description: Manage and troubleshoot the OmniRoute local or remote AI gateway, check live models on port 20128, generate CLAUDE_CONFIG_DIR profiles, and diagnose routing or authentication errors in Claude Code.
+---
+
+# OmniRoute Gateway Assistant
+
+Use this skill when the user wants to inspect, configure, or troubleshoot OmniRoute with Claude Code.
+
+## Important Technical Constraints
+- Claude Code reads `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` **once at startup**. Changing them inside an active session will not reroute the current session.
+- `ANTHROPIC_BASE_URL` must point to the gateway root **without** a `/v1` suffix (e.g., `http://127.0.0.1:20128`), because Claude Code automatically appends `/v1/messages`.
+- Always prefer explicit IPv4 `127.0.0.1` over `localhost` for local setups to avoid Node IPv6 resolution dropouts.
+
+## Common Operations
+
+### 1. Health & Live Model Check
+When asked to check OmniRoute status or available models, run:
+```bash
+curl -s [http://127.0.0.1:20128/v1/models](http://127.0.0.1:20128/v1/models) | jq '.data[].id' 2>/dev/null || curl -s [http://127.0.0.1:20128/v1/models](http://127.0.0.1:20128/v1/models)
